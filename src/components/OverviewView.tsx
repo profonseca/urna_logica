@@ -16,7 +16,7 @@ interface OverviewViewProps {
   completedPhases: PhaseId[];
   seed: number;
   onStartPhase: (phase: PhaseId) => void;
-  onNavigateTab: (tab: 'overview' | 'phases' | 'tests' | 'complexity' | 'report') => void;
+  onNavigateTab: (tab: 'overview' | 'phases' | 'solver' | 'tests' | 'complexity' | 'report') => void;
   onExportPDF: () => void;
 }
 
@@ -106,11 +106,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </button>
 
             <button
-              onClick={() => onStartPhase(5)}
+              onClick={() => onNavigateTab('solver')}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap"
             >
               <Bot className="w-4 h-4" />
-              <span>Executar Solver (Fase 5)</span>
+              <span>Executar Solver (Todas as Fases)</span>
             </button>
 
             <button

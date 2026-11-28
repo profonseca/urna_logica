@@ -2,112 +2,15 @@ import React, { useState } from 'react';
 import { CheckCircle2, GitCompare, Plus, Search, ShieldAlert } from 'lucide-react';
 import { computeCanonicalStateKey } from '../core/engine/gameRules';
 import { AVLTree } from '../core/structures/AVLTree';
-import { AVLNodeSnapshot, AVLRotationEvent } from '../core/types';
+import { AVLRotationEvent } from '../core/types';
 import { PhaseHeaderBanner } from './PhaseHeaderBanner';
+import { AVLTreeSVG } from './visualizers/SharedVisualizers';
 
 interface Phase4AVLProps {
   isCompleted: boolean;
   onComplete: () => void;
   onOpenCode: () => void;
 }
-
-/**
- * Componente SVG recursivo para desenhar qualquer Árvore AVL (atual ou snapshot antes/depois da rotação).
- */
-const AVLTreeSVG: React.FC<{
-  snapshot: AVLNodeSnapshot | null;
-  highlightPath?: string[];
-  width?: number;
-  height?: number;
-}> = ({ snapshot, highlightPath = [], width = 760, height = 300 }) => {
-  if (!snapshot) {
-    return (
-      <div className="h-44 flex items-center justify-center text-xs text-slate-400 italic">
-        Árvore AVL vazia (root = null)
-      </div>
-    );
-  }
-
-  interface PositionedNode {
-    node: AVLNodeSnapshot;
-    x: number;
-    y: number;
-    parentX?: number;
-    parentY?: number;
-  }
-
-  const placed: PositionedNode[] = [];
-  const walk = (
-    n: AVLNodeSnapshot | null,
-    depth: number,
-    xMin: number,
-    xMax: number,
-    px?: number,
-    py?: number
-  ) => {
-    if (!n) return;
-    const x = (xMin + xMax) / 2;
-    const y = 36 + depth * 64;
-    placed.push({ node: n, x, y, parentX: px, parentY: py });
-    walk(n.left, depth + 1, xMin, x, x, y);
-    walk(n.right, depth + 1, x, xMax, x, y);
-  };
-
-  walk(snapshot, 0, 20, width - 20);
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto select-none">
-      {placed.map((p, idx) =>
-        p.parentX !== undefined && p.parentY !== undefined ? (
-          <line
-            key={`edge-${idx}`}
-            x1={p.parentX}
-            y1={p.parentY}
-            x2={p.x}
-            y2={p.y}
-            stroke="#cbd5e1"
-            strokeWidth={2}
-          />
-        ) : null
-      )}
-
-      {placed.map((p, idx) => {
-        const isHighlighted = highlightPath.includes(p.node.key);
-        const unbalanced = Math.abs(p.node.balanceFactor) > 1;
-        return (
-          <g key={`node-${idx}`}>
-            <rect
-              x={p.x - 48}
-              y={p.y - 18}
-              width={96}
-              height={36}
-              rx={8}
-              fill={unbalanced ? '#fef2f2' : isHighlighted ? '#e0f2fe' : '#ffffff'}
-              stroke={unbalanced ? '#dc2626' : isHighlighted ? '#0284c7' : '#64748b'}
-              strokeWidth={isHighlighted || unbalanced ? 2.5 : 1.5}
-            />
-            <text
-              x={p.x}
-              y={p.y - 2}
-              textAnchor="middle"
-              className="text-[11px] font-mono font-bold fill-slate-900"
-            >
-              {p.node.key.length > 14 ? `${p.node.key.slice(0, 12)}…` : p.node.key}
-            </text>
-            <text
-              x={p.x}
-              y={p.y + 12}
-              textAnchor="middle"
-              className="text-[9.5px] font-mono fill-slate-500"
-            >
-              h={p.node.height} · BF={p.node.balanceFactor >= 0 ? `+${p.node.balanceFactor}` : p.node.balanceFactor}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
 
 export const Phase4AVL: React.FC<Phase4AVLProps> = ({
   isCompleted,

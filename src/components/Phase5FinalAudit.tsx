@@ -17,8 +17,9 @@ import {
   SCENARIO_STANDARD,
 } from '../core/data/scenarios';
 import { generateFictitiousRecords, shuffleRecordsWithSeed } from '../core/prng';
-import { SearchResult, SearchTreeNode } from '../core/types';
+import { SearchResult } from '../core/types';
 import { PhaseHeaderBanner } from './PhaseHeaderBanner';
+import { SearchTreeSVG } from './visualizers/SharedVisualizers';
 
 interface Phase5FinalAuditProps {
   seed: number;
@@ -28,107 +29,6 @@ interface Phase5FinalAuditProps {
   onOpenCode: () => void;
   onExportPDF: () => void;
 }
-
-/**
- * Renderiza graficamente em SVG a Árvore de Busca (Search Tree) produzida pelo Solver.
- * Cada nó representa um Estado e cada aresta representa uma ação válida (ou poda via AVL).
- */
-const SearchTreeSVG: React.FC<{ nodes: SearchTreeNode[] }> = ({ nodes }) => {
-  if (nodes.length === 0) {
-    return (
-      <div className="h-48 flex items-center justify-center text-xs text-slate-400 italic">
-        Execute o Solver para visualizar a Árvore de Busca construída.
-      </div>
-    );
-  }
-
-  // Agrupa por profundidade para posicionar em níveis horizontais limpos
-  const visibleNodes = nodes.slice(0, 36);
-  const levels = new Map<number, SearchTreeNode[]>();
-  for (const n of visibleNodes) {
-    const arr = levels.get(n.depth) ?? [];
-    arr.push(n);
-    levels.set(n.depth, arr);
-  }
-
-  const maxDepth = Math.max(...Array.from(levels.keys()), 1);
-  const width = 800;
-  const height = Math.max(280, (maxDepth + 1) * 70 + 30);
-
-  const coords = new Map<string, { x: number; y: number; node: SearchTreeNode }>();
-  for (const [depth, levelNodes] of levels.entries()) {
-    const count = levelNodes.length;
-    levelNodes.forEach((n, idx) => {
-      const x = ((idx + 1) / (count + 1)) * (width - 60) + 30;
-      const y = 35 + depth * 68;
-      coords.set(n.stateKey, { x, y, node: n });
-    });
-  }
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto select-none">
-      {visibleNodes.map((n, idx) => {
-        if (!n.parentKey) return null;
-        const parent = coords.get(n.parentKey);
-        const child = coords.get(n.stateKey);
-        if (!parent || !child) return null;
-        return (
-          <line
-            key={`link-${idx}`}
-            x1={parent.x}
-            y1={parent.y}
-            x2={child.x}
-            y2={child.y}
-            stroke={n.isPrunedDuplicate ? '#fca5a5' : n.isGoal ? '#059669' : '#cbd5e1'}
-            strokeWidth={n.isGoal ? 2.5 : 1.5}
-            strokeDasharray={n.isPrunedDuplicate ? '4 3' : undefined}
-          />
-        );
-      })}
-
-      {visibleNodes.map((n, idx) => {
-        const pos = coords.get(n.stateKey);
-        if (!pos) return null;
-        const fill = n.isGoal
-          ? '#059669'
-          : n.isPrunedDuplicate
-          ? '#fef2f2'
-          : '#ffffff';
-        const stroke = n.isGoal
-          ? '#065f46'
-          : n.isPrunedDuplicate
-          ? '#dc2626'
-          : '#0284c7';
-        const textFill = n.isGoal ? '#ffffff' : '#0f172a';
-
-        return (
-          <g key={`tree-node-${idx}`}>
-            <rect
-              x={pos.x - 28}
-              y={pos.y - 14}
-              width={56}
-              height={28}
-              rx={6}
-              fill={fill}
-              stroke={stroke}
-              strokeWidth={n.isGoal ? 2.5 : 1.5}
-            />
-            <text
-              x={pos.x}
-              y={pos.y + 3}
-              textAnchor="middle"
-              fill={textFill}
-              className="text-[11px] font-mono font-bold"
-            >
-              {n.vertexId}({n.cluesCount}p)
-            </text>
-            <title>{`${n.actionLabel} | Custo: ${n.cost} | Chave: ${n.stateKey}`}</title>
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
 
 export const Phase5FinalAudit: React.FC<Phase5FinalAuditProps> = ({
   seed,

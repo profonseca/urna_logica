@@ -15,12 +15,13 @@ import { Phase3Graph } from './components/Phase3Graph';
 import { Phase4AVL } from './components/Phase4AVL';
 import { Phase5FinalAudit } from './components/Phase5FinalAudit';
 import { ReportView } from './components/ReportView';
+import { SolverView } from './components/SolverView';
 import { TestsView } from './components/TestsView';
 import { generateTechnicalReportPDF } from './core/report/pdfExport';
 import { PHASE_CODE_SNIPPETS } from './core/sourceSnippets';
 import { PhaseId } from './core/types';
 
-type AppTab = 'overview' | 'phases' | 'tests' | 'complexity' | 'report';
+type AppTab = 'overview' | 'phases' | 'solver' | 'tests' | 'complexity' | 'report';
 
 const PHASE_TITLES: Record<PhaseId, string> = {
   1: 'Fase 1: O Arquivo Embaralhado',
@@ -89,6 +90,16 @@ export function App() {
               Fases ({completedPhases.length}/5)
             </button>
             <button
+              onClick={() => setActiveTab('solver')}
+              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                activeTab === 'solver'
+                  ? 'border-sky-700 text-slate-900 font-semibold'
+                  : 'border-transparent hover:text-slate-900'
+              }`}
+            >
+              Solver
+            </button>
+            <button
               onClick={() => setActiveTab('tests')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                 activeTab === 'tests'
@@ -138,6 +149,7 @@ export function App() {
             [
               ['overview', 'Início'],
               ['phases', `Fases (${completedPhases.length}/5)`],
+              ['solver', 'Solver'],
               ['tests', 'Testes'],
               ['complexity', 'Complexidade'],
               ['report', 'Relatório'],
@@ -248,6 +260,16 @@ export function App() {
               />
             )}
           </div>
+        )}
+
+        {activeTab === 'solver' && (
+          <SolverView
+            seed={seed}
+            onSeedChange={setSeed}
+            onPhaseSolved={markPhaseCompleted}
+            onOpenCode={(phase) => setCodeModalPhase(phase)}
+            onExportPDF={handleExportPDF}
+          />
         )}
 
         {activeTab === 'tests' && <TestsView />}
